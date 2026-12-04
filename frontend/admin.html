@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+            margin-top: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #475569;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #0284c7;
+        }
+
+        .delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            background: #b91c1c;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            table {
+                min-width: 600px;
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="top-bar">
+            <h1>Admin Dashboard</h1>
+
+            <button class="logout" id="logoutButton" type="button">
+                Logout
+            </button>
+        </div>
+
+        <!-- Contact Messages -->
+        <h2>Contact Messages</h2>
+
+        <p id="status">Loading messages...</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Message</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="messages"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+
+        const API = `${window.location.protocol === 'file:' ? 'http:' : window.location.protocol}//${window.location.hostname || 'localhost'}:3000`;
+
+        async function loadMessages() {
+            const table = document.getElementById('messages');
+            const status = document.getElementById('status');
+            status.textContent = 'Loading messages...';
+            try {
+                const response = await fetch(`${API}/contacts`, {
+                    credentials: 'include'
+                });
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error('Unable to load messages. Please try again.');
+                }
+                const data = await response.json();
+                table.replaceChildren();
+                if (data.length === 0) {
+                    status.textContent = 'No messages found.';
+                    return;
+                }
+                status.textContent = '';
+                data.forEach((contact) => {
+                    const row = document.createElement('tr');
+                    [
+                        contact.id,
+                        contact.name,
+                        contact.email,
+                        contact.message
+                    ].forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value ?? '';
+                        row.appendChild(cell);
+                    });
+                    const actionCell = document.createElement('td');
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.className = 'delete';
+                    deleteButton.type = 'button';
+                    deleteButton.addEventListener('click', () => deleteMessage(contact.id));
+                    actionCell.appendChild(deleteButton);
+                    row.appendChild(actionCell);
+                    table.appendChild(row);
+                });
+            } catch (error) {
+                status.textContent = error.message ||
+                    'Error loading messages. Check your backend server.';
+            }
+        }
+
+        async function deleteMessage(id) {
+            const confirmDelete = confirm(
+                'Are you sure you want to delete this message?'
+            );
+            if (!confirmDelete) {
+                return;
+            }
+            try {
+                const response = await fetch(`${API}/contacts/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || 'Unable to delete message.');
+                }
+                await loadMessages();
+            } catch (error) {
+                document.getElementById('status').textContent = error.message ||
+                    'Unable to delete message.';
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch(`${API}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    document.getElementById('status').textContent =
+                        'Logout failed. Please try again.';
+                    return;
+                }
+                window.location.href = 'login.html';
+            } catch (error) {
+                document.getElementById('status').textContent =
+                    'Unable to connect to backend.';
+            }
+        }
+
+        document.getElementById('logoutButton')
+            .addEventListener('click', logout);
+        loadMessages();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <h2 class="logo">My Portfolio</h2>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="home">
+            <div class="home-content">
+                <h1>Hello, I'm <span>Deepa</span></h1>
+                <h2>AIML Student</h2>
+                <p>
+                    Welcome to my personal portfolio website.
+                    I am passionate about programming, technology
+                    and learning new skills.
+                </p>
+                <a href="#contact" class="btn">Contact Me</a>
+            </div>
+            <div class="profile">
+                <img src="images/profile.jpeg" alt="Deepa's profile photo">
+            </div>
+        </section>
+
+        <section id="about">
+            <h2>About Me</h2>
+            <p>
+                I am an Artificial Intelligence and Machine Learning
+                student interested in software development and
+                emerging technologies. I enjoy learning programming
+                languages and developing creative projects.
+            </p>
+        </section>
+
+        <section id="skills">
+            <h2>My Skills</h2>
+            <div class="skills-container">
+                <div class="skill-card">Java</div>
+                <div class="skill-card">Python</div>
+                <div class="skill-card">HTML</div>
+                <div class="skill-card">CSS</div>
+                <div class="skill-card">JavaScript</div>
+                <div class="skill-card">MySQL</div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2>My Projects</h2>
+            <div class="projects-container">
+                <article class="project-card">
+                    <h3>Personal Portfolio Website</h3>
+                    <p>
+                        A responsive personal portfolio website
+                        developed using HTML, CSS and JavaScript.
+                    </p>
+                </article>
+                <article class="project-card">
+                    <h3>Student Management System</h3>
+                    <p>
+                        A project designed to manage student
+                        information and academic records.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2>Contact Me</h2>
+            <form id="contactForm">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" autocomplete="name" maxlength="100" required>
+
+                <label for="email">Your Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
+
+                <label for="message">Your Message</label>
+                <textarea id="message" name="message" maxlength="5000" required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+            <p id="response" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Deepa | Personal Portfolio</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
